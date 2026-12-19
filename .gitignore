@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# 비밀 값 (키·토큰은 저장소에 올리지 않는다)
+.env
+.env.*
+.dev.vars
+
+# Cloudflare wrangler 임시 폴더
+.wrangler/
+
+# npm
+node_modules/
