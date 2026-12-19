@@ -11,7 +11,7 @@
 - 표시가 없는 일 = Claude가 하는 일
 - 한 절이 끝날 때마다 Claude는 멈추고 한 일을 보고한다.
 
-**지금 위치: 4-2 진행 중 — 도메인 활성, 설정 파일 수정 끝 → [사용자] 커밋·push 기다리는 중 → 다음은 https://moaboard.dpdns.org 확인**
+**지금 위치: 5장 끝 (5-1 주소 등록 · 5-2 실시간·사진 · 5-3 자동 배포 모두 확인) → 다음은 6-1 공개 전 점검**
 
 ---
 
@@ -276,8 +276,13 @@
 - [x] Cloudflare에서 "내 이름 서버를 업데이트함" 눌러 확인 시작
 - [x] Cloudflare 영역 상태 **활성** 확인 (16:54, "이제 도메인이 Cloudflare로 보호됩니다")
 - [x] Worker에 도메인 연결 설정 — `cloudflare.config.ts`에 `domains: ["moaboard.dpdns.org"]`, `workersDev: true`(옛 주소도 유지, 경고 없앰) 추가, dry-run에서 설정 검사 통과
-- [ ] **[사용자]** 커밋·push → Workers Builds가 자동 배포
-- [ ] 새 주소로 열리는지 Aside로 확인
+- [x] **[사용자]** 커밋·push → 커밋 `c1d1ed6` "내 도메인 moaboard.dpdns.org 연결 (4-2)", GitHub와 같음 확인
+  - Workers Builds 자동 배포 성공: 버전 `c7693b1a`, 빌드 20초, 트래픽 100%
+  - Worker → 도메인 탭: 사용자 지정 도메인 `moaboard.dpdns.org` (프로덕션) 붙음, workers.dev 주소도 켜져 있음
+- [x] 새 주소로 열리는지 Aside로 확인 → **https://moaboard.dpdns.org** (첫 시도는 인증서 준비 중이라 안 열림, 잠시 뒤 정상)
+  - 첫 화면 정상, 콘솔 오류 없음
+  - 시험 보드 열기 → 카드 2장, "실시간" 표시 → Supabase 연결 정상
+- [x] (5-1에서 함) Supabase에 새 주소 등록
 
 ---
 
@@ -285,17 +290,49 @@
 
 ### 5-1 실제 주소를 Supabase에 등록
 
-- [ ] Authentication → URL Configuration에 배포 주소 등록 (Site URL, Redirect URLs)
+- [x] Authentication → URL Configuration에 배포 주소 등록 (Aside로 진행)
+
+  | 항목 | 바꾸기 전 | 바꾼 뒤 |
+  |---|---|---|
+  | Site URL | `http://localhost:3000` | `https://moaboard.dpdns.org` |
+  | Redirect URLs | `localhost:8000/**`, `localhost:5500/**` (2개) | 그대로 두고 `https://moaboard.dpdns.org/**`, `https://moa-board.sncom1001.workers.dev/**` 추가 (4개) |
+
+  - 개발용 localhost 주소는 강의대로 남겨 둠
+- [x] 새로고침 뒤에도 두 설정 그대로 있는지 확인
 
 ### 5-2 실시간과 사진
 
-- [ ] 배포 주소에서 실시간 반영 시험 (두 창)
-- [ ] 사진 카드 붙이기 → 양쪽에서 보이는지
-- [ ] **[사용자]** 휴대폰으로 배포 주소 열어 카드 붙이기
+> 브라우저 메모: 지금까지 "Aside"라고 적은 확인은 실제로는 **웨일**에서 했다 (Claude 확장 "Browser 1" = 웨일, 17:19 확인). 사용자 결정으로 계속 웨일 사용.
+
+- [x] **[사용자]** 실제 주소 `https://moaboard.dpdns.org`에 로그인 (sncom1001@naver.com)
+- [x] 주인이 시험 보드 만들기 → "5-2 실제 주소 시험" (id `3bc595ce-e980-4ca6-9076-64f0e8bbdf20`)
+- [x] 손님 화면 = 같은 보드를 `moa-board.sncom1001.workers.dev` 주소로 열기 (주소가 달라 로그인 정보가 따로 → 로그인 안 된 손님, 저장된 로그인 0개 확인)
+- [x] 배포 주소에서 실시간 반영 시험 (두 창)
+
+  | 시험 | 결과 |
+  |---|---|
+  | 손님이 글 카드(민트) 붙이기 → 주인 화면 | ✅ 새로고침 없이 나타남 |
+  | 손님이 사진 카드(하늘) 붙이기 → 주인 화면 | ✅ 새로고침 없이 나타남, 사진 보임 |
+  | 사진 줄이기 | ✅ 1600×1200 PNG → JPEG 8,076바이트로 저장 |
+  | 지우기 버튼 | ✅ 주인 화면에만 있음, 손님 화면에는 없음 |
+  | 주인이 글 카드 지우기 → 손님 화면 | ✅ 확인 창("이 카드를 지울까요?") 뒤 손님 화면에서 바로 사라짐 |
+  | 손님이 직접 지우기 시도(코드로) | ✅ 막힘 "이 작업을 할 권한이 없습니다" |
+  | 콘솔 빨간 오류 | ✅ 두 화면 모두 0개 |
+
+- [x] 사진 카드 붙이기 → 양쪽에서 보이는지
+- [ ] **[사용자]** (선택) 휴대폰으로 배포 주소 열어 카드 붙이기 — 강의처럼 이번엔 뺌
+- 남은 시험 데이터: 보드 "5-2 실제 주소 시험", 사진 카드 1장 (6장 전에 지울지 결정)
 
 ### 5-3 자동 배포
 
-- [ ] 작은 수정 → **[사용자]** push → Cloudflare가 자동으로 다시 배포하는지 확인
+- [x] 작은 수정 → **[사용자]** push → Cloudflare가 자동으로 다시 배포하는지 확인 (4-2의 push로 확인)
+  - 설정 한 줄 추가: `cloudflare.config.ts`에 `workersDev: true` (+ `domains`)
+  - **[사용자]** push `c1d1ed6` → Workers Builds 빌드 #2ea41b54 자동 시작 → 20초 만에 성공 (초기화 6초 · 복제 0.8초 · 설치 7초 · 배포 6초)
+- [x] 빌드 설정 확인: 브랜치 `main` · 빌드 명령 없음 · 배포 명령 `npx cf deploy ./public` · 루트 `/` · 미리보기 주소 끔(`previewUrls: false`)
+- [x] 빌드 로그에 경고 없음 — 4-1 첫 빌드에 있던 "`workersDev` 기본값으로 켜짐" 경고가 사라짐
+- 기억할 점 (강의)
+  - DB 규칙(Supabase 테이블·RLS)은 push로 바뀌지 않는다 → Supabase에 따로 적용
+  - 바뀐 내용이 안 보이면 강력 새로고침 (Mac `Cmd`+`Shift`+`R`)
 
 ---
 
@@ -345,6 +382,10 @@
 
 | 날짜 | 절 | 한 일 |
 |---|---|---|
+| 2026-12-19 | 5-3 | push `c1d1ed6` → 자동 빌드 #2ea41b54 성공(20초), 빌드 로그 경고 없음(workersDev 경고 사라짐) |
+| 2026-12-19 | 5-2 | 실제 주소에서 주인(dpdns.org)·손님(workers.dev) 두 화면 시험: 글·사진 카드 실시간, 주인만 지우기, 손님 직접 지우기 막힘, 오류 0 |
+| 2026-12-19 | 5-1 | Supabase Site URL → `https://moaboard.dpdns.org`, Redirect URLs에 새 도메인·workers.dev 추가(총 4개), 새로고침 뒤 유지 확인 |
+| 2026-12-19 | 4-2 | push `c1d1ed6` → 자동 배포 `c7693b1a`, **https://moaboard.dpdns.org 열림** (첫 화면·시험 보드·실시간 정상) |
 | 2026-12-19 | 4-2 | Cloudflare 활성 확인, `cloudflare.config.ts`에 도메인·workersDev 추가 |
 | 2026-12-19 | 4-2 | Cloudflare에 `moaboard.dpdns.org` 추가(무료), DigitalPlat 네임서버를 `may`·`merlin.ns.cloudflare.com`으로 교체, 활성 대기 |
 | 2026-12-19 | 4-1 | Cloudflare에 GitHub 연결, Worker `moa-board` 만들기, 첫 배포 성공 → https://moa-board.sncom1001.workers.dev |
