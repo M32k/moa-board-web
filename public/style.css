@@ -397,6 +397,8 @@ textarea.input { height: auto; min-height: 128px; padding: 12px 14px; line-heigh
 .cta h2 { font-size: clamp(22px, 3.4vw, 30px); font-weight: 800; line-height: 1.3; letter-spacing: -0.03em; }
 .cta p { margin-top: 6px; color: rgba(255, 255, 255, 0.72); }
 .footer { padding: 0 0 48px; font-size: 13px; color: var(--ink-3); text-align: center; }
+/* 방문 분석 안내 (6-2). privacy·cookie·analytics 같은 이름은 차단 기능이 숨길 수 있어 visit-note로 둔다 */
+.visit-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-3); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
