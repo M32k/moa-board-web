@@ -11,7 +11,7 @@
 - 표시가 없는 일 = Claude가 하는 일
 - 한 절이 끝날 때마다 Claude는 멈추고 한 일을 보고한다.
 
-**지금 위치: 4-1 준비 끝(`public/`, `cloudflare.config.ts`, `package.json`) → [사용자] 커밋·push → Cloudflare에 GitHub 연결**
+**지금 위치: 4-2 진행 중 — 도메인 활성, 설정 파일 수정 끝 → [사용자] 커밋·push 기다리는 중 → 다음은 https://moaboard.dpdns.org 확인**
 
 ---
 
@@ -221,19 +221,30 @@
 - [x] `.gitignore`에 `.cloudflare/`(cf 빌드 결과) 추가, README를 `public/` 구조로 고침
 - [x] 올리는 척 시험 (`npx cf deploy ./public --dry-run`) → `public/`에서 **파일 6개** 읽음, 통과
 - [ ] **[사용자]** 로컬 서버 다시 켜기 — 파일이 `public/`으로 옮겨져서 예전 명령으로는 사이트가 안 보인다 (`Ctrl + C` 후 `python3 -m http.server 5500 --directory public`)
-- [ ] **[사용자]** 커밋·push (3장 + 4-1 준비 한꺼번에) — Cloudflare가 GitHub에서 이 구조를 읽어 간다
+- [x] **[사용자]** 커밋·push → 커밋 `313566e` "Cloudflare 배포 준비: public/ 폴더, cf 설정 (4-1)", GitHub와 같음 확인
+- [x] Cloudflare(Aside): Workers 및 Pages → 애플리케이션 생성 → Git 리포지토리에서 → GitHub 연결 → "Select a repository" 화면 열어 둠 (지금 Worker 0개, workers.dev 하위 주소 `sncom1001.workers.dev`)
 - [x] 저장소를 비공개로 바꿔야 하는지 확인 → **필요 없음**, 공개 포크 그대로 진행
   - Cloudflare GitHub 연결은 공개·비공개 저장소 모두 된다. 접근 범위는 GitHub 앱 설치 때 "Only select repositories"로 이 저장소 하나만 고르면 된다.
   - 저장소에 올라가는 Supabase 주소와 publishable key는 원래 공개돼도 되는 값이다. 비밀 키는 처음부터 넣지 않는다.
   - 공개 저장소의 포크는 비공개로 바꿀 수 없어서, 비공개로 하려면 새 저장소를 만들고 Cloudflare도 그 저장소에 연결해야 해서 일만 늘어난다.
-- [ ] **[사용자]** Cloudflare에 GitHub 앱(Cloudflare Workers and Pages) 설치 허용 → **Only select repositories**로 `moa-board-web` 하나만 허락 (Claude가 Aside에서 화면을 열어 둠)
-- [ ] Cloudflare Workers에 저장소 연결 설정 (Aside)
-  - 빌드 명령: 없음
-  - 배포 명령: `npx cf deploy ./public`
-  - 배포 브랜치: `main`
-  - 미리보기 주소: 끄기 (`previewUrls: false`)
-- [ ] 첫 배포 확인 → `*.workers.dev` 주소를 Aside로 열어 확인
-- [ ] **[사용자]** 커밋·push
+- [x] **[사용자]** **Connect GitHub account** → "Cloudflare Workers and Pages" 앱 설치·허락 (M32k, `moa-board-web`)
+- [x] Cloudflare Workers에 저장소 연결 설정 (Claude, Aside) — **[사용자]** 요청으로 앱 만들기 진행
+  - 저장소: `M32k/moa-board-web` (Cloudflare가 미리 고른 값 그대로)
+  - 프로젝트 이름: `moa-board-web` → **`moa-board`** 로 바꿈 (`cloudflare.config.ts`의 이름과 같게)
+  - 빌드 명령: `npx cf build` → **없음** (빌드할 게 없다)
+  - 배포 명령: `npx cf deploy --prebuilt` → **`npx cf deploy ./public`**
+  - 미리보기 빌드: 켜짐 → **끔** (`previewUrls: false`와 같게)
+  - Cloudflare Access 보호: 꺼짐 그대로 · 경로 `/` · 브랜치 `main`
+  - 빌드 토큰: Cloudflare가 **자동으로 만듦** ("moa-board build token", Cloudflare 안에서만 쓰임)
+- [x] **첫 배포 성공** (빌드 #b4fa4098, 약 20초): `npm clean-install` → `npx cf deploy ./public` → 파일 6개 올림
+  - 배포 주소: **https://moa-board.sncom1001.workers.dev**
+  - 참고 경고: `workersDev`를 설정 파일에 안 적어서 workers.dev 주소가 기본으로 켜짐 → 4-2에서 도메인 붙인 뒤 끌지 결정
+- [x] 첫 배포 확인 (Aside)
+  - 첫 화면 ✅, supabase-js·디자인(글꼴) 정상 로드 ✅, 콘솔 오류 없음 ✅
+  - 3-4 시험 보드 열림 (카드 2장, 실시간 연결, 손님 상태) ✅ → 배포된 사이트도 같은 Supabase를 쓴다
+  - 로그인 안 하고 대시보드 → 로그인 화면으로 ✅
+  - 참고: Cloudflare가 주소의 `.html`을 떼고 보여 준다 (`/login.html` → `/login`). 둘 다 열린다
+- [ ] 알게 된 점: 이 주소에서 **가입 확인 메일**이 돌아올 곳(`…workers.dev/dashboard.html`)은 아직 Supabase 허용 주소에 없음 → 5-1에서 실제 주소 등록할 때 같이 넣는다 (로그인·카드 붙이기는 지금도 됨)
 
 ### 4-2 도메인 연결
 
@@ -256,7 +267,16 @@
     - DNS: 아직 구성 안 함 → 4-1 Cloudflare 배포 뒤 Cloudflare에 이 도메인을 추가하고, Cloudflare가 주는 네임서버 두 개를 DigitalPlat의 **외부 네임서버**에 넣는다 (수업 4-2)
   - [x] "내 도메인" 목록에 `moaboard.dpdns.org` 보임
   - [ ] **[사용자]** 만료 전(2027년 8월쯤) 갱신 챙기기
-- [ ] Worker에 도메인 연결 (`cloudflare.config.ts`에 기록)
+- [x] Cloudflare에 도메인 추가 (`moaboard.dpdns.org`)
+  - 요금제 **무료(US$0)** 선택 (Pro 같은 유료는 누르지 않음)
+  - DNS 레코드 0개 → "나중에 레코드 추가" 확인 (Worker에 도메인을 붙이면 Cloudflare가 레코드를 알아서 만든다)
+  - Cloudflare가 준 네임서버: `may.ns.cloudflare.com`, `merlin.ns.cloudflare.com`
+- [x] DigitalPlat → `moaboard.dpdns.org` → DNS → **네임서버** 탭에 위 두 개 입력 → "네임서버 업데이트" → "업데이트 성공" 확인
+  - "디지털플랫폼 DNS 사용" 버튼은 누르지 않음 (누르면 DNS가 다시 DigitalPlat으로 감)
+- [x] Cloudflare에서 "내 이름 서버를 업데이트함" 눌러 확인 시작
+- [x] Cloudflare 영역 상태 **활성** 확인 (16:54, "이제 도메인이 Cloudflare로 보호됩니다")
+- [x] Worker에 도메인 연결 설정 — `cloudflare.config.ts`에 `domains: ["moaboard.dpdns.org"]`, `workersDev: true`(옛 주소도 유지, 경고 없앰) 추가, dry-run에서 설정 검사 통과
+- [ ] **[사용자]** 커밋·push → Workers Builds가 자동 배포
 - [ ] 새 주소로 열리는지 Aside로 확인
 
 ---
@@ -325,6 +345,9 @@
 
 | 날짜 | 절 | 한 일 |
 |---|---|---|
+| 2026-12-19 | 4-2 | Cloudflare 활성 확인, `cloudflare.config.ts`에 도메인·workersDev 추가 |
+| 2026-12-19 | 4-2 | Cloudflare에 `moaboard.dpdns.org` 추가(무료), DigitalPlat 네임서버를 `may`·`merlin.ns.cloudflare.com`으로 교체, 활성 대기 |
+| 2026-12-19 | 4-1 | Cloudflare에 GitHub 연결, Worker `moa-board` 만들기, 첫 배포 성공 → https://moa-board.sncom1001.workers.dev |
 | 2026-12-19 | 4-1 | 사이트 파일을 `public/`으로, `cloudflare.config.ts`·`package.json`(cf 1.1.0) 추가, dry-run 통과 |
 | 2026-12-19 | 3-4 | 보드·카드·사진·실시간·지우기 권한 시험 모두 통과, 이메일 인증 가입 흐름 확인 |
 | 2026-12-19 | 4-2 | DigitalPlat 계정 인증(Google 신원 확인 → GitHub @M32k 연결), **`moaboard.dpdns.org` 무료 등록 완료** (만료 2027-12-19, DNS는 나중에) |

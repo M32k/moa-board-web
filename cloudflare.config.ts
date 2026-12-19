@@ -6,7 +6,8 @@ export default defineConfig({
   worker: {
     name: "moa-board",
     compatibilityDate: "2026-12-19",
-    // 4-2에서 도메인을 연결하면 여기에 넣는다: domains: ["moaboard.dpdns.org"],
+    domains: ["moaboard.dpdns.org"], // 4-2: 내 무료 도메인 (DigitalPlat → Cloudflare 네임서버)
+    workersDev: true, // workers.dev 주소도 계속 열어 둔다 (5장 확인 뒤 끌지 결정)
     previewUrls: false, // 브랜치마다 생기는 미리보기 주소는 끈다
   },
 });
