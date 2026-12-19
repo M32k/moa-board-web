@@ -38,6 +38,7 @@
     </form>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
   <script src="app.js"></script>
   <script>
     const form = document.getElementById("auth-form");
@@ -74,17 +75,23 @@
       const email = form.email.value.trim();
       const password = form.password.value;
       submit.disabled = true;
+      let result;
       try {
-        mode === "signup" ? await signUp(email, password) : await signIn(email, password);
+        result = mode === "signup" ? await signUp(email, password) : await signIn(email, password);
       } catch (err) {
         submit.disabled = false;
         return showMsg(err.message, "error");
+      }
+      if (result.needsConfirm) {
+        submit.disabled = false;
+        form.reset();
+        return showMsg(email + " 으로 가입 확인 메일을 보냈습니다. 메일의 링크를 누르면 로그인된 채로 내 보드로 갑니다.", "ok");
       }
       location.href = "dashboard.html";
     });
 
     // 이미 로그인한 사람은 바로 대시보드로
-    if (currentUser()) location.replace("dashboard.html");
+    currentUser().then(user => { if (user) location.replace("dashboard.html"); });
   </script>
 </body>
 </html>
