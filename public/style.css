@@ -305,6 +305,9 @@ textarea.input { height: auto; min-height: 128px; padding: 12px 14px; line-heigh
 .auth { width: min(420px, 100%); }
 .auth h1 { font-size: 28px; font-weight: 800; line-height: 1.25; letter-spacing: -0.035em; }
 .auth .sub { margin: 6px 0 24px; font-size: 15px; color: var(--ink-2); }
+/* 가입 화면 개인정보 안내. 이름에 privacy를 쓰면 광고·알림 차단 기능이 숨길 수 있어 signup-note로 둔다 */
+.signup-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); text-align: center; }
+.signup-note[hidden] { display: none; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; background: var(--surface-2); border-radius: 12px; }
 .tabs button { height: 38px; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 700; color: var(--ink-2); cursor: pointer; transition: background 0.15s, color 0.15s, box-shadow 0.15s; }
 .tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm), 0 0 0 1px var(--line); }
