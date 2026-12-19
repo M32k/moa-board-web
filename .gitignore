@@ -6,8 +6,9 @@
 .env.*
 .dev.vars
 
-# Cloudflare wrangler 임시 폴더
+# Cloudflare 임시 폴더 (wrangler, cf 빌드 결과)
 .wrangler/
+.cloudflare/
 
 # npm
 node_modules/

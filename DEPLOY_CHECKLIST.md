@@ -11,7 +11,7 @@
 - 표시가 없는 일 = Claude가 하는 일
 - 한 절이 끝날 때마다 Claude는 멈추고 한 일을 보고한다.
 
-**지금 위치: 3장 끝(3-4 시험 모두 통과) → [사용자] 커밋·push → 다음은 4-1 Cloudflare 배포**
+**지금 위치: 4-1 준비 끝(`public/`, `cloudflare.config.ts`, `package.json`) → [사용자] 커밋·push → Cloudflare에 GitHub 연결**
 
 ---
 
@@ -203,7 +203,7 @@
 - 참고: 이름 칸은 마지막에 쓴 이름을 기억해서 미리 채워 둔다 (시험 중 "손님손님"이 된 이유)
 - [ ] 알게 된 점: 카드를 지워도 **사진 파일은 저장소에 남는다** (지금 1개). 사진 지우기 규칙을 추가할지 → 6-1 공개 전 점검에서 결정
 - [ ] **[사용자]** 시험 데이터(보드 "3-4 시험 보드", 카드 2장, 사진 1개) 지울지 결정
-- [ ] **[사용자]** 커밋·push
+- [x] **[사용자]** 커밋·push → 커밋 `c1c1c82` "Supabase 연결: 로그인·보드·카드·사진·실시간 (3장)", GitHub와 같음 확인
 
 ---
 
@@ -213,9 +213,15 @@
 
 > 수업 방식: wrangler로 직접 올리지 않고, **GitHub 저장소를 Cloudflare Workers에 연결**해서 push할 때마다 자동 배포한다. 빌드 없이 HTML·CSS·JS 그대로 올린다.
 
-- [ ] 사이트 파일 여섯 개(HTML 네 개, `app.js`, `style.css`)를 **`public/`** 폴더로 옮기기 (`.git`, 체크리스트, SQL은 올라가지 않게)
-- [ ] `cloudflare.config.ts` 만들기 (Worker 이름, 나중에 도메인)
-- [ ] `package.json` 만들기 (`cf` 버전 고정 — 수업 기준 1.1.0, 시작할 때 최신 문서로 확인)
+- [x] 사이트 파일 여섯 개(HTML 네 개, `app.js`, `style.css`)를 **`public/`** 폴더로 옮기기 (`.git`, 체크리스트, SQL은 올라가지 않게)
+- [x] `cf` 문서 확인: `cf deploy ./public` = 빌드 없이 그 폴더만 올리는 방식, 설정은 `cloudflare.config.ts`의 `worker` (`name`, `compatibilityDate`, `domains`, `previewUrls`), `package.json`에 `"type": "module"`
+- [x] `cloudflare.config.ts` 만들기 → 이름 `moa-board`, `previewUrls: false`, 도메인은 4-2에서 `domains: ["moaboard.dpdns.org"]` 추가
+- [x] `package.json` + `package-lock.json` 만들기 → `cf` **1.1.0 고정** (수업과 같음. 최신 1.2.0은 나온 지 하루라 보류)
+  - `npm run dev` = 로컬 서버(`public/`을 5500으로), `npm run deploy` = `cf deploy ./public`
+- [x] `.gitignore`에 `.cloudflare/`(cf 빌드 결과) 추가, README를 `public/` 구조로 고침
+- [x] 올리는 척 시험 (`npx cf deploy ./public --dry-run`) → `public/`에서 **파일 6개** 읽음, 통과
+- [ ] **[사용자]** 로컬 서버 다시 켜기 — 파일이 `public/`으로 옮겨져서 예전 명령으로는 사이트가 안 보인다 (`Ctrl + C` 후 `python3 -m http.server 5500 --directory public`)
+- [ ] **[사용자]** 커밋·push (3장 + 4-1 준비 한꺼번에) — Cloudflare가 GitHub에서 이 구조를 읽어 간다
 - [x] 저장소를 비공개로 바꿔야 하는지 확인 → **필요 없음**, 공개 포크 그대로 진행
   - Cloudflare GitHub 연결은 공개·비공개 저장소 모두 된다. 접근 범위는 GitHub 앱 설치 때 "Only select repositories"로 이 저장소 하나만 고르면 된다.
   - 저장소에 올라가는 Supabase 주소와 publishable key는 원래 공개돼도 되는 값이다. 비밀 키는 처음부터 넣지 않는다.
@@ -319,6 +325,7 @@
 
 | 날짜 | 절 | 한 일 |
 |---|---|---|
+| 2026-12-19 | 4-1 | 사이트 파일을 `public/`으로, `cloudflare.config.ts`·`package.json`(cf 1.1.0) 추가, dry-run 통과 |
 | 2026-12-19 | 3-4 | 보드·카드·사진·실시간·지우기 권한 시험 모두 통과, 이메일 인증 가입 흐름 확인 |
 | 2026-12-19 | 4-2 | DigitalPlat 계정 인증(Google 신원 확인 → GitHub @M32k 연결), **`moaboard.dpdns.org` 무료 등록 완료** (만료 2027-12-19, DNS는 나중에) |
 | 2026-12-19 | 4-2 | DigitalPlat 무료 도메인: 약관 동의, 이름 확인(`moaboard.dpdns.org`만 무료 가능), 등록 전 계정 인증(KYC) 필요 확인, 등록은 아직 |
